@@ -80,7 +80,7 @@ summary{cursor:pointer;min-height:32px}
 <body>
 <div class="band"><div class="wrap">
 <h1>여전사 PF 요구금리 계산기</h1>
-<p class="lede">조달금리, 예상손실, 운영비, 자본비용을 더해 캐피탈사가 PF 대출에 받아야 할 최소 금리를 구합니다. 기본값은 한국신용평가가 공개한 AA- 캐피탈사(현대커머셜) 재무지표(2021~2025.3Q)를 바탕으로, PF에 맞게 EL 0.2%·OPEX 0.9%·조달 가산 25bp를 넣은 것입니다. 금리는 daily-site가 매일 아침 모으는 자료로 저절로 바뀝니다.</p>
+<p class="lede">조달금리, 예상손실, 운영비, 자본비용을 더해 캐피탈사가 PF 대출에 받아야 할 최소 금리를 구합니다. 기본값은 한국신용평가가 공개한 AA- 캐피탈사(현대커머셜) 재무지표(2021~2025.3Q)를 바탕으로, PF에 맞게 EL 0.2%·OPEX 0.9%와 만기별 조달 가산(2년 7bp)을 넣은 것입니다. 금리는 daily-site가 매일 아침 모으는 자료로 저절로 바뀝니다.</p>
 
 <div class="grid">
 <section class="card" aria-label="입력">
@@ -90,10 +90,11 @@ summary{cursor:pointer;min-height:32px}
 <div class="row">
 <label>회사 등급 (여전채)<select id="grade"></select></label>
 <label>만기<select id="tenor"></select></label>
-<label class="u">조달 가산<input id="add" type="number" step="1" inputmode="decimal"><span>bp</span></label>
+<label>만기별 기본 가산<select id="addm"><option value="curve">업계 곡선</option><option value="none">없음</option></select></label>
+<label class="u">추가 가산<input id="add" type="number" step="1" inputmode="decimal"><span>bp</span></label>
 <label class="u">고정금리 비중<input id="w" type="number" step="10" min="0" max="100" inputmode="decimal"><span>%</span></label>
 </div>
-<p class="hint">여전채 민평 금리(<span id="asof"></span>)에서 고릅니다. 조달 가산은 민평 위에 더 얹는 조달비용입니다(실제 발행 스프레드, 유동성 버퍼, 만기 불일치, 발행 수수료, 사내 이전가격 FTP 등). 기본값 25bp는 현대커머셜 장부 조달비용률이 직전 2년 평균 민평보다 20~40bp 높았던 것(2024 +10~20bp, 2025.3Q +20~50bp)의 가운데 값입니다.<br>고정 CoF <b id="cfix"></b> = 여전채 그대로. 변동 CoF <b id="cflt"></b> = CD91 <b id="ccd"></b> + 신용 스프레드 <b id="ccs"></b>(여전채 − 같은 만기 IRS <b id="csw"></b>). 고정 100%면 고정금리 대출, 0%면 CD 연동 변동금리 대출입니다.</p>
+<p class="hint">여전채 민평 금리(<span id="asof"></span>)에서 고릅니다. 조달 가산은 민평 위에 더 얹는 조달비용입니다(유동성 프리미엄, 만기 불일치, 발행 비용 등). 지금 적용 <b id="cadd"></b> = 만기별 기본 가산 + 추가 가산.<br>만기별 기본 가산은 캐피탈사들이 쓰는 만기별 조달금리(2026.12 적용) − 11월 말 여전채 AA- 민평입니다: 3개월 1, 6개월 10, 9개월 16, 1년 16, 1.5년 9, 2년 7, 2.5년 7, 3년 5bp. 모든 달에 같은 곡선을 씁니다. 참고로 현대커머셜 장부 조달비용률은 직전 2년 평균 민평보다 20~40bp 높았는데, 이는 예전에 비싸게 조달한 돈이 섞인 값입니다.<br>고정 CoF <b id="cfix"></b> = 여전채 그대로. 변동 CoF <b id="cflt"></b> = CD91 <b id="ccd"></b> + 신용 스프레드 <b id="ccs"></b>(여전채 − 같은 만기 IRS <b id="csw"></b>). 고정 100%면 고정금리 대출, 0%면 CD 연동 변동금리 대출입니다.</p>
 </fieldset>
 
 <fieldset><legend>비용 (EL·OPEX)</legend>
@@ -185,7 +186,7 @@ summary{cursor:pointer;min-height:32px}
 <div class="scroll"><table class="gl">
 <thead><tr><th>약어</th><th>업계 용어</th><th>이 계산기에서</th></tr></thead>
 <tbody>
-<tr><td>CoF</td><td>Cost of Funds, 조달원가·조달금리</td><td>여전채 민평 + 조달 가산</td></tr>
+<tr><td>CoF</td><td>Cost of Funds, 조달원가·조달금리</td><td>여전채 민평 + 만기별 조달 가산</td></tr>
 <tr><td>EL</td><td>Expected Loss, 예상손실 = PD × LGD × EAD</td><td>대손비용률(Credit cost). 회사 손익에서는 대손충당금 전입액</td></tr>
 <tr><td>PD · LGD</td><td>부도율 · 부도 시 손실률</td><td>예: PD 2% × LGD 30% = EL 0.6%</td></tr>
 <tr><td>OPEX</td><td>Operating Expense, 판관비</td><td>판관비 ÷ 평균 자산 (CIR, Cost-Income Ratio로도 봄)</td></tr>
@@ -203,7 +204,7 @@ summary{cursor:pointer;min-height:32px}
 <ul>
 <li>대출 1원을 부채(1−자기자본 비중)와 자기자본으로 조달한다고 봅니다. 요구금리 = 조달금리×(1−E) + 예상손실 + 운영비 + 목표 ROE×E÷(1−세율).</li>
 <li>조달금리 0.1%p 오르면 요구금리는 (1−E)만큼, 기본값으로 약 0.088%p 오릅니다.</li>
-<li>회사 전체 평균(EL 0.4%, OPEX 1.3%)을 그대로 넣으면 요구금리가 약 7.4%로, PF 기본값(EL 0.2%, OPEX 0.9%) 6.8%보다 0.6%p 높습니다. 조달 가산 25bp를 빼면 PF 기본값은 약 6.6%입니다. 취급수수료가 있으면 그만큼 표면금리는 낮아집니다(2년 대출에 1.2%면 연 0.6%p). 위 버튼으로 비교해 보세요.</li>
+<li>회사 전체 평균(EL 0.4%, OPEX 1.3%)을 그대로 넣으면 요구금리가 약 7.3%로, PF 기본값(EL 0.2%, OPEX 0.9%) 6.7%보다 0.6%p 높습니다. 만기별 가산을 빼면 PF 기본값은 약 6.6%입니다. 취급수수료가 있으면 그만큼 표면금리는 낮아집니다(2년 대출에 1.2%면 연 0.6%p). 위 버튼으로 비교해 보세요.</li>
 <li>계산값은 하한입니다. 자금 경색 때는 시장 금리가 이보다 훨씬 높고, 경쟁이 심하면 이 값에 붙습니다. 선·중·후순위에 따라 예상손실과 자본 비중을 다르게 넣어야 합니다.</li>
 </ul>
 </section>
@@ -237,22 +238,24 @@ const TEN=['3월','6월','9월','1년','1년6월','2년','2년6월','3년'];
 const TY=[0.25,0.5,0.75,1,1.5,2,2.5,3];
 const CURVE=LAST.y;
 const PRESETS={
-'AA- 캐피탈 PF':{grade:'AA-',tenor:5,add:25,w:100,el:0.2,opex:0.9,elm:'mkt',elk:0.5,elp:0.1,opm:'co',eq:13,roe:10,tax:27.5,fee:0,yrs:2,mkt:''},
-'AA- 캐피탈 PF 가산 없음':{grade:'AA-',tenor:5,add:0,w:100,el:0.2,opex:0.9,elm:'mkt',elk:0.5,elp:0.1,opm:'co',eq:13,roe:10,tax:27.5,fee:0,yrs:2,mkt:''},
-'AA- 캐피탈 PF 변동금리':{grade:'AA-',tenor:5,add:25,w:0,el:0.2,opex:0.9,elm:'mkt',elk:0.5,elp:0.1,opm:'co',eq:13,roe:10,tax:27.5,fee:0,yrs:2,mkt:''},
-'회사 전체 평균 (OPEX 1.3%)':{grade:'AA-',tenor:5,add:25,w:100,el:0.4,opex:1.3,elm:'mkt',elk:0.5,elp:0.1,opm:'co',eq:13,roe:10,tax:27.5,fee:0,yrs:2,mkt:''},
-'A+ 캐피탈 브릿지(예시)':{grade:'A+',tenor:3,add:15,w:100,el:2,opex:1.3,elm:'mkt',elk:1,elp:0.15,opm:'co',eq:14,roe:12,tax:27.5,fee:1.5,yrs:1,mkt:9}};
+'AA- 캐피탈 PF':{grade:'AA-',tenor:5,addm:'curve',add:0,w:100,el:0.2,opex:0.9,elm:'mkt',elk:0.5,elp:0.1,opm:'co',eq:13,roe:10,tax:27.5,fee:0,yrs:2,mkt:''},
+'AA- 캐피탈 PF 가산 없음':{grade:'AA-',tenor:5,addm:'none',add:0,w:100,el:0.2,opex:0.9,elm:'mkt',elk:0.5,elp:0.1,opm:'co',eq:13,roe:10,tax:27.5,fee:0,yrs:2,mkt:''},
+'AA- 캐피탈 PF 변동금리':{grade:'AA-',tenor:5,addm:'curve',add:0,w:0,el:0.2,opex:0.9,elm:'mkt',elk:0.5,elp:0.1,opm:'co',eq:13,roe:10,tax:27.5,fee:0,yrs:2,mkt:''},
+'회사 전체 평균 (OPEX 1.3%)':{grade:'AA-',tenor:5,addm:'curve',add:0,w:100,el:0.4,opex:1.3,elm:'mkt',elk:0.5,elp:0.1,opm:'co',eq:13,roe:10,tax:27.5,fee:0,yrs:2,mkt:''},
+'A+ 캐피탈 브릿지(예시)':{grade:'A+',tenor:3,addm:'curve',add:15,w:100,el:2,opex:1.3,elm:'mkt',elk:1,elp:0.15,opm:'co',eq:14,roe:12,tax:27.5,fee:1.5,yrs:1,mkt:9}};
 const DEF='AA- 캐피탈 PF';
 const $=id=>document.getElementById(id);
-const IDS=['grade','tenor','add','w','el','opex','elm','elk','elp','opm','eq','roe','tax','fee','yrs','mkt'];
+const IDS=['grade','tenor','addm','add','w','el','opex','elm','elk','elp','opm','eq','roe','tax','fee','yrs','mkt'];
 const ACT={2023:0.4,2024:0.2,2025:0.5,2026:0.5};
 // PF 단기물 − CP91, 그 달까지 3개월 평균(자료 있는 달만)
 function pfa(r){const i=SERIES.indexOf(r),v=SERIES.slice(Math.max(0,i-2),i+1).filter(x=>x.pf!=null&&x.cp!=null).map(x=>x.pf-x.cp);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;}
+// 만기별 기본 조달 가산(bp): 3월 6월 9월 1년 1.5년 2년 2.5년 3년
+const ADDT=[1,10,16,16,9,7,7,5];
 const OPR={2023:1.283,2024:1.312,2025:1.334,2026:1.334};
 function swp(r){if(!r.s)return null;const c=r.cd??r.k[0],[a,b,c3]=r.s;return [c,c+(a-c)/3,c+(a-c)*2/3,a,(a+b)/2,b,(b+c3)/2,c3];}
 // 한 달(r)의 요구금리 구성. 이번 달(LAST)의 EL은 입력값 그대로.
 function cost(r){
-  const g=$('grade').value,ti=+$('tenor').value,add=val('add')/100,w=Math.min(100,Math.max(0,val('w')))/100;
+  const g=$('grade').value,ti=+$('tenor').value,add=(($('addm').value==='curve'?ADDT[ti]:0)+val('add'))/100,w=Math.min(100,Math.max(0,val('w')))/100;
   const S=swp(r),sw=S?S[ti]:r.k[ti],fix=r.y[g][ti]+add,cs=r.y[g][ti]-sw,flt=(r.cd??r.y[g][0])+cs+add;
   const cof=w*fix+(1-w)*flt,E=val('eq')/100,t=val('tax')/100;
   const sp=x=>x.y['A+'][5]-x.y['AA-'][5];
@@ -262,7 +265,7 @@ function cost(r){
   if(m==='act')el=el*ACT[+r.m.slice(0,4)]/ACT[+LAST.m.slice(0,4)];
   const opex=val('opex')*($('opm').value==='co'?OPR[+r.m.slice(0,4)]/OPR[+LAST.m.slice(0,4)]:1);
   const fund=cof*(1-E),cap=val('roe')*E/(1-t),req=fund+el+opex+cap;
-  return {fix,flt,cs,sw,px:!S||!!r.se,est:!!r.se,cof,el,opex,fund,cap,req,E,t};
+  return {add,fix,flt,cs,sw,px:!S||!!r.se,est:!!r.se,cof,el,opex,fund,cap,req,E,t};
 }
 const f2=x=>(Math.round(x*100)/100).toFixed(2);
 const sg=x=>(x>=0?'+':'−')+f2(Math.abs(x));
@@ -299,7 +302,7 @@ function calc(){
   const g=$('grade').value,ti=+$('tenor').value;
   const C=cost(LAST),{cof,E,t,el,fund,cap,req}=C,opex=val('opex'),roe=val('roe'),w=val('w');
   const yrs=Math.max(val('yrs'),0.25),feeY=val('fee')/yrs,mkt=val('mkt');
-  $('cfix').textContent=f2(C.fix)+'%';$('cflt').textContent=f2(C.flt)+'%';$('ccd').textContent=f2(LAST.cd)+'%';$('ccs').textContent=f2(C.cs)+'%p';$('csw').textContent=f2(C.sw)+'%'+(C.est?' (추정)':C.px?' (국고채 대용)':'');
+  $('cfix').textContent=f2(C.fix)+'%';$('cadd').textContent=Math.round(C.add*100)+'bp';$('cflt').textContent=f2(C.flt)+'%';$('ccd').textContent=f2(LAST.cd)+'%';$('ccs').textContent=f2(C.cs)+'%p';$('csw').textContent=f2(C.sw)+'%'+(C.est?' (추정)':C.px?' (국고채 대용)':'');
   $('elk').disabled=$('elm').value!=='mkt';$('elp').disabled=$('elm').value!=='pf';
   const parts=[['조달비용 CoF',fund,'--c1',(w>=100?`여전채 ${g} ${TEN[ti]}`:w<=0?`CD91 + 스프레드`:`고정 ${w}% · 변동 ${100-w}%`)+` ${f2(cof)}% × ${f2(1-E)}`],['예상손실 EL',el,'--c2','PD × LGD'],['운영비 OPEX',opex,'--c3','판관비 ÷ 자산'],['자본비용 CoE',cap,'--c4',`ROE ${roe}% × E ${val('eq')}% ÷ (1−세율)`]];
   $('req').innerHTML=f2(req)+'<small>%</small>';
@@ -313,13 +316,13 @@ function calc(){
   for(const c of document.querySelectorAll('#curve td[data-g]'))c.classList.toggle('sel',c.dataset.g===g&&+c.dataset.i===ti);
   const cur={};for(const k of IDS)cur[k]=$(k).value;
   for(const b of document.querySelectorAll('#presets button')){const p=PRESETS[b.dataset.p];b.classList.toggle('on',IDS.every(k=>String(p[k])===String(cur[k])));}
-  last=cur;try{localStorage.setItem('pfcalc_pub6',JSON.stringify(cur));}catch(e){}
+  last=cur;try{localStorage.setItem('pfcalc_pub7',JSON.stringify(cur));}catch(e){}
 }
 for(const k of IDS)$(k).addEventListener('input',calc);
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)load(PRESETS[b.dataset.p]);});
 $('reset').addEventListener('click',()=>load(PRESETS[DEF]));
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('formula').textContent);$('copy').textContent='복사했습니다';}catch(e){$('copy').textContent='복사할 수 없습니다';}setTimeout(()=>$('copy').textContent='계산식 복사',1500);});
-let saved=null;try{saved=JSON.parse(localStorage.getItem('pfcalc_pub6')||'null');}catch(e){}
+let saved=null;try{saved=JSON.parse(localStorage.getItem('pfcalc_pub7')||'null');}catch(e){}
 load(saved&&IDS.every(k=>k in saved)?saved:PRESETS[DEF]);
 })();
 </script>
