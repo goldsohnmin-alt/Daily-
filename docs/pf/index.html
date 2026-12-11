@@ -38,10 +38,10 @@ label{display:block;font-size:14px;color:var(--mute)}
 input,select{display:block;width:100%;margin-top:4px;font:500 16px Inter,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font-variant-numeric:tabular-nums}
 .u{position:relative}
 .u input{padding-right:42px}
-.u span{position:absolute;right:10px;bottom:10px;color:var(--mute);font-size:14px;pointer-events:none}
+.u input+span{position:absolute;right:10px;bottom:10px;color:var(--mute);font-size:14px;pointer-events:none}
 .hint{font-size:13px;color:var(--mute);margin:6px 0 0}
 .out{position:sticky;top:12px}
-.big{font:700 clamp(56px,8vw,88px)/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em;color:var(--red);font-variant-numeric:tabular-nums;white-space:nowrap}
+.big{font:700 clamp(40px,5.2vw,68px)/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.03em;color:var(--red);font-variant-numeric:tabular-nums;white-space:nowrap}
 .big small{font-size:.4em;margin-left:4px}
 .cap{color:var(--mute);font-size:14px;margin:0 0 6px}
 .bar{display:flex;height:44px;border-radius:4px;overflow:hidden;margin:18px 0 10px;background:var(--line)}
@@ -72,6 +72,11 @@ summary{cursor:pointer;min-height:32px}
 .gl td:first-child{white-space:nowrap;font-weight:600}
 .notes p,.notes li{max-width:75ch}
 .src{font-size:13px;color:var(--mute);margin-top:10px}
+.pools{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:8px;margin-top:14px}
+.pools div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:14px}
+.pools b{font:600 16px "Inter Tight",Inter,sans-serif;margin-right:6px}
+.pools span{display:block;color:var(--mute);margin-top:2px}
+.calc{font-size:14px;color:var(--mute);margin:10px 0 0;padding-left:18px}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.out{position:static;order:-1}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}}
 @media(prefers-reduced-motion:reduce){.bar div{transition:none}}
@@ -80,74 +85,67 @@ summary{cursor:pointer;min-height:32px}
 <body>
 <div class="band"><div class="wrap">
 <h1>여전사 PF 요구금리 계산기</h1>
-<p class="lede">조달금리, 예상손실, 운영비, 자본비용을 더해 캐피탈사가 PF 대출에 받아야 할 최소 금리를 구합니다. 부동산 PF를 취급하는 캐피탈 22개사(한국신용평가 PF 취급사 분류)를 신용등급별로 묶고, 금융감독원 금융통계(FISIS) 재무로 회사마다 운영비·자기자본을 넣어 요구금리를 <b>범위</b>(회사별 값의 25~75% 구간)로 보여 줍니다. 금리는 daily-site가 매일 아침 모으는 자료로 저절로 바뀝니다.</p>
+<p class="lede">요구금리 = 조달비용 + 예상손실 + 운영비 + 자본비용. 등급별 PF 취급 캐피탈의 재무로 범위를 구합니다.</p>
+<div class="pools" id="pools"></div>
 
 <div class="grid">
 <section class="card" aria-label="입력">
 <div class="presets" id="presets"></div>
 
-<fieldset><legend>계산 방식</legend>
+<fieldset><legend>조달금리</legend>
 <div class="row">
-<label>방식<select id="mode"><option value="pool">등급 풀 (범위)</option><option value="man">직접 입력 (값 하나)</option></select></label>
-</div>
-<p class="hint" id="pnote" style="color:var(--red)"></p>
-<p class="hint">등급 풀: 고른 등급의 PF 캐피탈마다 운영비(회사 판관비율 × PF 비율)와 자기자본 비중(최근 분기, 상한 25%)을 넣어 따로 계산하고, 25~75% 구간을 범위로 보여 줍니다. 조달금리와 EL은 등급 안에서 같게 둡니다. 재무 기준 <b id="pbasis"></b>.</p>
-</fieldset>
-
-<fieldset><legend>조달금리 (CoF, Cost of Funds)</legend>
-<div class="row">
-<label>신용등급 (여전채)<select id="grade"></select></label>
+<label>계산 방식<select id="mode"><option value="pool">등급 풀 (범위)</option><option value="man">직접 입력</option></select></label>
+<label>신용등급<select id="grade"></select></label>
 <label>만기<select id="tenor"></select></label>
-<label>만기별 기본 가산<select id="addm"><option value="curve">업계 곡선</option><option value="none">없음</option></select></label>
+<label>조달 가산<select id="addm"><option value="curve">기본값</option><option value="none">없음</option></select></label>
 <label class="u">추가 가산<input id="add" type="number" step="1" inputmode="decimal"><span>bp</span></label>
 <label class="u">고정금리 비중<input id="w" type="number" step="10" min="0" max="100" inputmode="decimal"><span>%</span></label>
 </div>
-<p class="hint">여전채 민평 금리(<span id="asof"></span>)에서 고릅니다. 조달 가산은 민평 위에 더 얹는 조달비용입니다(유동성 프리미엄, 만기 불일치, 발행 비용 등). 지금 적용 <b id="cadd"></b> = 만기별 기본 가산 + 추가 가산.<br>만기별 기본 가산은 캐피탈사들이 쓰는 만기별 조달금리(2026.12 적용) − 11월 말 여전채 AA- 민평입니다: 3개월 1, 6개월 10, 9개월 16, 1년 16, 1.5년 9, 2년 7, 2.5년 7, 3년 5bp. 모든 달에 같은 곡선을 씁니다.<br>고정 CoF <b id="cfix"></b> = 여전채 그대로. 변동 CoF <b id="cflt"></b> = CD91 <b id="ccd"></b> + 신용 스프레드 <b id="ccs"></b>(여전채 − 같은 만기 IRS <b id="csw"></b>). 고정 100%면 고정금리 대출, 0%면 CD 연동 변동금리 대출입니다.</p>
+<p class="hint" id="pnote" style="color:var(--red)"></p>
+<p class="hint">조달 가산 = 유동성 프리미엄, 만기 불일치, 발행 비용 등. 지금 <b id="cadd"></b> (기본값은 아래 계산식). 고정 <b id="cfix"></b> · 변동 <b id="cflt"></b> (CD91 <span id="ccd"></span> + 스프레드 <span id="ccs"></span>, IRS <span id="csw"></span>)</p>
 </fieldset>
 
-<fieldset><legend>비용 (EL·OPEX)</legend>
+<fieldset><legend>예상손실·운영비</legend>
 <div class="row">
-<label class="u"><span id="l_el_t">예상손실 EL (대손비용률)</span><input id="el" type="number" step="0.05" inputmode="decimal"><span>%</span></label>
-<label class="u" id="l_opex">운영비 OPEX (판관비율)<input id="opex" type="number" step="0.05" inputmode="decimal"><span>%</span></label>
-<label class="u" id="l_opr">PF 운영비 ÷ 회사 판관비율<input id="opr" type="number" step="2.5" inputmode="decimal"><span>%</span></label>
-<label>EL 시기별 조정<select id="elm"><option value="fix">고정 (모든 달 같은 값)</option><option value="mkt">시장 연동 (신용 스프레드)</option><option value="act">실적 연동 (풀 회사 대손비용률)</option><option value="pf">PF 연동 (PF 단기물 − CP91)</option></select></label>
-<label>OPEX 시기별 조정<select id="opm"><option value="fix">고정 (모든 달 같은 값)</option><option value="co">회사 판관비율 연동 (연도별)</option></select></label>
-<label class="u">신용 스프레드 민감도<input id="elk" type="number" step="0.1" min="0" inputmode="decimal"><span>배</span></label>
+<label class="u"><span id="l_el_t">EL</span><input id="el" type="number" step="0.05" inputmode="decimal"><span>%</span></label>
+<label class="u" id="l_opex">OPEX<input id="opex" type="number" step="0.05" inputmode="decimal"><span>%</span></label>
+<label class="u" id="l_opr">PF OPEX ÷ 판관비율<input id="opr" type="number" step="2.5" inputmode="decimal"><span>%</span></label>
+<label>과거 EL<select id="elm"><option value="fix">고정</option><option value="mkt">시장 연동</option><option value="act">실적 연동</option><option value="pf">PF 연동</option></select></label>
+<label>과거 OPEX<select id="opm"><option value="fix">고정</option><option value="co">연도별</option></select></label>
+<label class="u">스프레드 민감도<input id="elk" type="number" step="0.1" min="0" inputmode="decimal"><span>배</span></label>
 <label class="u">PF 연동 민감도<input id="elp" type="number" step="0.05" min="0" inputmode="decimal"><span>배</span></label>
 </div>
-<p class="hint"><b>EL:</b> PF 대출의 예상손실은 회사 재무로 직접 나오지 않습니다(회사 대손비용은 자동차·개인 대출이 대부분). 그래서 AA- 캐피탈 PF의 EL을 0.2%(업계 의견)로 두고, 등급이 낮을수록 그 등급 여전채 2년이 AA-보다 높은 만큼 × 민감도를 더합니다(지금 A+ 약 +0.25, A 약 +0.6, BBB 약 +1.8%p). 민감도 0.5는 스프레드에 손실 말고도 유동성·위험 프리미엄이 섞여 있다고 보고 절반만 쓴 것입니다.<br><b>OPEX:</b> 등급 풀에서는 회사마다 판관비 ÷ 총자산 평잔(FISIS) × PF 비율로 넣습니다. PF 비율 67.5%는 업계 의견(PF 운영비 0.9%, 회사 평균 판관비율 약 1.33%인 AA- 캐피탈 기준)에서 나온 값입니다. 건당 금액이 큰 PF는 자산 1원당 운영비가 회사 평균보다 낮습니다.<br>EL 시기별 조정은 과거 그래프에만 영향을 줍니다. 시장 연동: 그 달 EL = EL 기준 + 민감도 × (그 달 − 이번 달 여전채 A+ − AA- 2년) + 민감도 × (그 달 그 등급 − AA- 2년). 실적 연동: 이번 달 EL × 그해 풀 대손비용률 중앙값 ÷ 최근 값. PF 연동: 이번 달 EL + 민감도 × (그 달 − 이번 달 PF 단기물 매출금리 중앙값 − CP91, 각각 3개월 평균). PF 연동 민감도는 2023년 초 단기자금시장 경색 영향이 커서 0.1을 기본으로 둡니다.<br>OPEX 연도별: 그해 회사 판관비율을 씁니다(직접 입력 방식에서는 AA- 풀 중앙값의 연도별 변화만큼 입력값을 바꿈). 최근 해는 최근 분기까지 12개월 값입니다.</p>
 </fieldset>
 
-<fieldset><legend>자본비용 (CoE, Capital charge)</legend>
+<fieldset><legend>자본비용</legend>
 <div class="row">
-<label class="u" id="l_eq">자기자본 비중 (1÷레버리지)<input id="eq" type="number" step="0.5" inputmode="decimal"><span>%</span></label>
-<label class="u"><span id="l_roe_t">목표 ROE (Hurdle rate)</span><input id="roe" type="number" step="0.5" inputmode="decimal"><span>%</span></label>
+<label class="u" id="l_eq">자기자본 비중<input id="eq" type="number" step="0.5" inputmode="decimal"><span>%</span></label>
+<label class="u"><span id="l_roe_t">목표 ROE</span><input id="roe" type="number" step="0.5" inputmode="decimal"><span>%</span></label>
 <label class="u">세율<input id="tax" type="number" step="0.1" inputmode="decimal"><span>%</span></label>
 </div>
-<p class="hint">자기자본 비중 <b id="eqx"></b>는 레버리지 <b id="lev"></b>배와 같고, ROA로 보면 <b id="roa"></b>입니다. 등급 풀에서는 회사별 자본 ÷ 총자산(최근 분기, 25% 상한)을 쓰고, 목표 ROE는 AA- 기준값에 등급별로 더합니다(A+ +1, A +2, A- +3, BBB +4%p). 신용도가 낮을수록 자기자본을 더 쌓고 더 높은 수익률을 요구하므로 목표 ROA가 함께 올라갑니다. 세율 27.5%는 2026 사업연도부터의 법인세 최고세율 25%에 지방소득세 2.5%를 더한 값입니다(2025.12.2 국회 통과, 1%p 인상).</p>
+<p class="hint">자기자본 <b id="eqx"></b> (레버리지 <b id="lev"></b>배) · 목표 ROA <b id="roa"></b></p>
 </fieldset>
 
-<fieldset><legend>수수료 (Upfront fee)와 시장 비교</legend>
+<fieldset><legend>수수료·시장 비교</legend>
 <div class="row">
-<label class="u">취급수수료 (선취)<input id="fee" type="number" step="0.1" inputmode="decimal"><span>%</span></label>
+<label class="u">취급수수료<input id="fee" type="number" step="0.1" inputmode="decimal"><span>%</span></label>
 <label class="u">대출 기간<input id="yrs" type="number" step="0.25" min="0.25" inputmode="decimal"><span>년</span></label>
-<label class="u">시장 요구수익률<input id="mkt" type="number" step="0.05" inputmode="decimal"><span>%</span></label>
+<label class="u">시장 금리<input id="mkt" type="number" step="0.05" inputmode="decimal"><span>%</span></label>
 </div>
-<p class="hint">수수료는 기간으로 나눠 연 금리로 바꿉니다. 시장 요구수익률을 넣으면 그 안에 든 위험비용을 거꾸로 구합니다.</p>
 </fieldset>
 <button id="reset" type="button" style="margin-top:10px">기본값으로</button>
 </section>
 
 <section class="card out" aria-live="polite">
-<p class="cap">요구금리 (All-in yield, 수수료 포함 연 수익률)</p>
+<p class="cap">요구금리 (수수료 포함)</p>
 <div class="big" id="req"></div>
-<p class="hint" id="reqsub" style="margin:2px 0 8px"></p>
+<p class="hint" id="reqsub" style="margin:4px 0 0"></p>
 <div class="bar" id="bar" role="img" aria-label="요구금리 구성"></div>
 <div class="legend" id="leg"></div>
 <div class="cmp">
-<div><span>수수료 뺀 표면금리 (Coupon)</span><b id="coupon"></b></div>
+<div><span>표면금리 (수수료 제외)</span><b id="coupon"></b></div>
 <div><span>시장 대비</span><b id="gap"></b></div>
-<div><span>시장 금리에 든 EL (역산)</span><b id="impl"></b></div>
+<div><span>시장 금리 속 EL</span><b id="impl"></b></div>
 </div>
 <div class="formula" id="formula"></div>
 <button id="copy" type="button" style="margin-top:10px">계산식 복사</button>
@@ -155,59 +153,38 @@ summary{cursor:pointer;min-height:32px}
 </div>
 
 <section class="card notes">
-<h2>과거에 이 산식이면 요구금리는 얼마였나</h2>
-<p class="hint" style="margin:0 0 8px">그 달의 여전채·IRS·CD91 월말 금리에 지금 입력한 가정을 넣어 다시 계산했습니다. EL은 'EL 시기별 조정'에 따라 달마다 달라집니다. 입력을 바꾸면 이 선도 바뀝니다.</p>
+<h2>등급별 요약</h2>
+<div class="scroll"><table class="bt" id="ptab"></table></div>
+<p class="src">재무: 금융감독원 FISIS (<span id="pbasis"></span>, 최근 12개월) · 등급·PF 취급사: 한국신용평가</p>
+</section>
+
+<section class="card notes">
+<h2>과거 요구금리</h2>
 <div class="lg2" id="lg2"></div>
 <div class="fig" id="hfig"><svg id="hsvg" role="img" aria-label="월별 요구금리와 시장 금리"></svg></div>
 <div class="cmp" id="hstat"></div>
-<details style="margin-top:12px"><summary>월별 숫자 보기</summary><div class="scroll"><table id="htab"></table></div></details>
-<p class="src">등급 풀이면 빨간 띠가 회사별 요구금리의 25~75% 구간, 선이 중앙값입니다. 여전채: 금융투자협회 채권시가평가수익률(금융채 II 무보증) 월말, 2023-01~(이번 달은 최근 날짜). IRS: 한국자금중개 1~5년 월말, 2023-12~. 그 전은 IRS 3년(민평 일별 자료)으로 1·2년을 추정(국고채 + (IRS 3년 − 국고 3년))하고 표에 * 표시. 2023-12~2026-11 실제 2년물과 비교한 추정 오차는 평균 0.04%p, 최대 0.15%p. 1년 미만 IRS는 CD91과 1년 사이를 나눠 쓰고, 지난달 이후는 3년물이 움직인 만큼 곡선을 옮깁니다. PF 단기물: 금융투자협회 ABCP·ABSTB 매출금리 월 중앙값(건수 10건 이상인 달). CP91: 한국은행 ECOS 월말. PF 단기물은 투자자가 받는 금리라 여전사 대출금리와 같은 것이 아니고 흐름 비교용입니다.</p>
+<details style="margin-top:12px"><summary>월별 숫자</summary><div class="scroll"><table id="htab"></table></div></details>
+<p class="src">지금 가정으로 과거 월말 금리에 다시 계산. 띠 = 25~75% 구간. * 2023-11 이전 IRS는 추정.</p>
 </section>
 
 <section class="card notes">
-<h2>여전채 민평 금리 (%, <span id="asof2"></span>)</h2>
+<h2>여전채 민평 (%, <span id="asof2"></span>)</h2>
 <div class="scroll"><table id="curve"></table></div>
-<p class="src">자료: 금융투자협회 채권 시가평가 기준수익률(금융채 II 무보증), daily-site가 매일 수집하는 표에서 옮겼습니다. 고른 등급·만기 칸이 빨갛게 표시됩니다.</p>
+<p class="src">금융투자협회 시가평가(금융채 II 무보증) · <span id="asof"></span></p>
 </section>
 
 <section class="card notes">
-<h2>등급별 PF 캐피탈 풀</h2>
-<p class="hint" style="margin:0 0 8px">지금 입력한 만기·가산·고정 비중·ROE·민감도로 등급마다 계산한 값입니다. 범위는 회사별 값의 25~75% 구간(%).</p>
-<div class="scroll"><table class="bt" id="ptab"></table></div>
-<ul>
-<li>풀: 한국신용평가가 회사별 평가에서 부동산 PF 취급사로 비교하는 캐피탈 22개사입니다. PF 익스포저가 자기자본의 약 20~140%이고, 자동차금융 위주로 PF가 거의 없는 곳은 뺐습니다. 등급은 한국신용평가 무보증사채 기준(2025.12~2026.12)이고, 지주 보증 사채가 아니라 회사 자체 등급입니다.</li>
-<li>A 등급은 여전채 A0 곡선, BBB+·BBB는 여전채 BBB 곡선을 씁니다. A+는 2개사, BBB는 3개사뿐이라 범위가 거칠 수 있습니다.</li>
-<li>판관비율·대손비용률·자기자본은 금융감독원 금융통계정보시스템(FISIS)의 회사별 분기 재무(리스·할부·신기술금융사)로 계산했습니다. 판관비 ÷ 총자산 평잔, 대손상각비 ÷ 총자산 평잔, 자본 ÷ 총자산입니다. 대손비용률은 회사 전체 값이라 참고로만 보여 주고 EL에는 쓰지 않습니다(실적 연동의 연도별 변화에만 씀).</li>
-<li>자기자본 비중은 회사 전체 값이라 PF에 실제로 배분하는 자본과 다를 수 있습니다. 25%를 넘는 회사는 25%로 잘랐습니다.</li>
+<details><summary><b>계산식</b></summary>
+<ul class="calc">
+<li>요구금리 = 조달금리 × (1 − E) + EL + OPEX + ROE × E ÷ (1 − 세율)</li>
+<li>조달금리 = 여전채 민평 + 조달 가산. 변동 = CD91 + (여전채 − 같은 만기 IRS) + 조달 가산</li>
+<li>조달 가산 기본값(bp): 3개월 1 · 6개월 10 · 9개월 16 · 1년 16 · 1.5년 9 · 2년 7 · 2.5년 7 · 3년 5</li>
+<li>EL = 0.2%(AA-) + 민감도 × (그 등급 − AA- 여전채 2년)</li>
+<li>OPEX = 회사 판관비 ÷ 총자산 × PF 비율(67.5%)</li>
+<li>E = 회사 자본 ÷ 총자산 (상한 25%) · 목표 ROE = AA- 기준 + 등급 가산(A+ 1, A 2, A- 3, BBB 4%p)</li>
+<li>범위 = 등급 안 회사별 요구금리의 25~75% 구간</li>
 </ul>
-<p class="src">자료: 한국신용평가 회사별 평가 리포트, 금융감독원 금융통계정보시스템(fisis.fss.or.kr) Open API.</p>
-</section>
-
-<section class="card notes">
-<h2>용어</h2>
-<div class="scroll"><table class="gl">
-<thead><tr><th>약어</th><th>업계 용어</th><th>이 계산기에서</th></tr></thead>
-<tbody>
-<tr><td>CoF</td><td>Cost of Funds, 조달원가·조달금리</td><td>여전채 민평 + 만기별 조달 가산</td></tr>
-<tr><td>EL</td><td>Expected Loss, 예상손실 = PD × LGD × EAD</td><td>대손비용률(Credit cost). 회사 손익에서는 대손충당금 전입액</td></tr>
-<tr><td>PD · LGD</td><td>부도율 · 부도 시 손실률</td><td>예: PD 2% × LGD 30% = EL 0.6%</td></tr>
-<tr><td>OPEX</td><td>Operating Expense, 판관비</td><td>판관비 ÷ 평균 자산 (CIR, Cost-Income Ratio로도 봄)</td></tr>
-<tr><td>CoE</td><td>Cost of Equity, 자본비용 (Capital charge)</td><td>ROE × 자기자본 비중 ÷ (1−세율)</td></tr>
-<tr><td>Hurdle rate</td><td>목표 수익률</td><td>목표 ROE</td></tr>
-<tr><td>RAROC</td><td>Risk-Adjusted Return on Capital</td><td>이 산식을 거꾸로 풀면 RAROC = Hurdle이 되는 금리</td></tr>
-<tr><td>All-in</td><td>수수료까지 합친 연 수익률</td><td>요구금리</td></tr>
-<tr><td>Upfront fee</td><td>취급수수료·주선수수료 (선취)</td><td>기간으로 나눠 연환산</td></tr>
-</tbody></table></div>
-</section>
-
-<section class="card notes">
-<h2>계산 방법과 한계</h2>
-<ul>
-<li>대출 1원을 부채(1−자기자본 비중)와 자기자본으로 조달한다고 봅니다. 요구금리 = 조달금리×(1−E) + 예상손실 + 운영비 + 목표 ROE×E÷(1−세율).</li>
-<li>조달금리 0.1%p 오르면 요구금리는 (1−E)만큼, 자기자본 15%면 약 0.085%p 오릅니다.</li>
-<li>범위의 폭은 같은 등급 안에서 회사마다 운영비와 자기자본 비중이 다른 데서 나옵니다. 조달금리와 EL은 등급 안에서 같다고 봤기 때문에, 같은 등급이라도 실제 조달 여건이나 PF 질(선·중·후순위, 지역)이 다르면 범위 밖으로 나갈 수 있습니다. 취급수수료가 있으면 그만큼 표면금리는 낮아집니다(2년 대출에 1.2%면 연 0.6%p).</li>
-<li>계산값은 하한입니다. 자금 경색 때는 시장 금리가 이보다 훨씬 높고, 경쟁이 심하면 이 값에 붙습니다. 선·중·후순위에 따라 예상손실과 자본 비중을 다르게 넣어야 합니다.</li>
-</ul>
+</details>
 </section>
 </div></div>
 
@@ -244,13 +221,13 @@ const ROEADD={'AA+':0,'AA0':0,'AA-':0,'A+':1,'A0':2,'A-':3,'BBB':4};
 const ECAP=25; // 자기자본 비중 상한(%)
 const PB={mode:'pool',tenor:5,addm:'curve',add:0,w:100,el:0.2,opex:0.9,opr:67.5,elm:'mkt',elk:0.5,elp:0.1,opm:'co',eq:13,roe:10,tax:27.5,fee:0,yrs:2,mkt:''};
 const PRESETS={
-'AA- PF 풀':{...PB,grade:'AA-'},
-'A+ PF 풀':{...PB,grade:'A+'},
-'A PF 풀':{...PB,grade:'A0'},
-'BBB PF 풀':{...PB,grade:'BBB'},
-'AA- PF 풀 변동금리':{...PB,grade:'AA-',w:0},
-'직접 입력 (AA-, EL 0.2·OPEX 0.9)':{...PB,mode:'man',grade:'AA-'}};
-const DEF='AA- PF 풀';
+'AA-':{...PB,grade:'AA-'},
+'A+':{...PB,grade:'A+'},
+'A':{...PB,grade:'A0'},
+'BBB':{...PB,grade:'BBB'},
+'AA- 변동금리':{...PB,grade:'AA-',w:0},
+'직접 입력':{...PB,mode:'man',grade:'AA-'}};
+const DEF='AA-';
 const $=id=>document.getElementById(id);
 const IDS=['mode','grade','tenor','addm','add','w','el','opex','opr','elm','elk','elp','opm','eq','roe','tax','fee','yrs','mkt'];
 // PF 단기물 − CP91, 그 달까지 3개월 평균(자료 있는 달만)
@@ -297,7 +274,7 @@ function costp(r){
   const el=elg(r,g),t=val('tax')/100,roe=val('roe')+(ROEADD[g]||0),y=$('opm').value==='co'?yi(r):NY;
   const cs=P.map(c=>{const opex=val('opr')/100*c.o[y],E=Math.min(c.e[NY],ECAP)/100,fund=F.cof*(1-E),cap=roe*E/(1-t);return {opex,E,fund,cap,req:fund+el+opex+cap};});
   const R=cs.map(x=>x.req),M=k=>med(cs.map(x=>x[k]));
-  return {...F,el,opex:M('opex'),fund:M('fund'),cap:M('cap'),E:M('E'),t,roe,req:med(R),lo:qt(R,.25),hi:qt(R,.75),n:P.length,cs,pool:true};
+  return {...F,el,opex:M('opex'),fund:M('fund'),cap:M('cap'),E:M('E'),t,roe,req:med(R),lo:qt(R,.25),hi:qt(R,.75),n:P.length,cos:cs,pool:true};
 }
 const isPool=()=>$('mode').value==='pool'&&gpool($('grade').value).length>0;
 const cost=r=>isPool()?costp(r):costm(r);
@@ -305,7 +282,8 @@ const f2=x=>(Math.round(x*100)/100).toFixed(2);
 const sg=x=>(x>=0?'+':'−')+f2(Math.abs(x));
 const rg=(a,b)=>Math.abs(a-b)<0.005?f2(a):f2(a)+'~'+f2(b);
 $('asof').textContent=ASOF+' 기준';$('asof2').textContent=ASOF;
-$('grade').innerHTML=Object.keys(CURVE).map(g=>`<option value="${g}">${g}${gpool(g).length?` (PF 캐피탈 ${gpool(g).length}개사)`:''}</option>`).join('');
+$('grade').innerHTML=Object.keys(CURVE).map(g=>`<option value="${g}">${g}${gpool(g).length?` (${gpool(g).length}개사)`:''}</option>`).join('');
+$('pools').innerHTML=Object.keys(PGN).filter(g=>(POOLD.names||{})[g]).map(g=>`<div><b>${PGN[g]}</b>${POOLD.names[g].length}개사<span>${POOLD.names[g].join(' · ')}</span></div>`).join('');
 $('tenor').innerHTML=TEN.map((t,i)=>`<option value="${i}">${t}</option>`).join('');
 $('curve').innerHTML='<thead><tr><th>등급</th>'+TEN.map(t=>`<th>${t}</th>`).join('')+'</tr></thead><tbody>'+Object.entries(CURVE).map(([g,v])=>`<tr><td>${g}</td>`+v.map((x,i)=>`<td data-g="${g}" data-i="${i}">${x.toFixed(3)}</td>`).join('')+'</tr>').join('')+'</tbody>';
 $('presets').innerHTML=Object.keys(PRESETS).map(k=>`<button type="button" data-p="${k}">${k}</button>`).join('');
@@ -316,7 +294,7 @@ function hist(){
   const pts=SERIES.map(r=>{const c=cost(r);return c?{m:r.m,cof:c.cof,el:c.el,opex:c.opex,req:c.req,lo:c.lo,hi:c.hi,cp:r.cp,pf:r.pf,sw:c.sw,px:c.px}:null;}).filter(Boolean);
   if(pts.length<2){s.innerHTML='';$('hstat').innerHTML='';$('htab').innerHTML='';return;}
   const pool=isPool();
-  const L=[['req',pool?'요구금리 중앙값 (띠: 25~75% 구간)':'요구금리 (이 산식)','var(--red)',2.5],['cof','조달금리 CoF','var(--c1)',1.5],['el','예상손실 EL','var(--c2)',1.2,'2 3'],['pf','PF 단기물 매출금리 중앙값','var(--c3)',1.5],['cp','CP91','var(--mute)',1.2,'4 3']];
+  const L=[['req',pool?'요구금리 (띠: 범위)':'요구금리','var(--red)',2.5],['cof','조달금리 CoF','var(--c1)',1.5],['el','예상손실 EL','var(--c2)',1.2,'2 3'],['pf','PF 단기물 금리','var(--c3)',1.5],['cp','CP91','var(--mute)',1.2,'4 3']];
   $('lg2').innerHTML=L.map(l=>`<span><i style="background:${l[4]?'repeating-linear-gradient(90deg,'+l[2]+' 0 4px,transparent 4px 7px)':l[2]}"></i>${l[1]}</span>`).join('');
   const m={l:40,r:W<520?12:56,t:10,b:26},vals=pts.flatMap(p=>[...L.map(l=>p[l[0]]),p.lo,p.hi]).filter(v=>v!=null);
   const lo=Math.min(0,Math.floor(Math.min(...vals))),hi=Math.ceil(Math.max(...vals));
@@ -331,8 +309,8 @@ function hist(){
   if(W>=520)o+=`<text x="${X(k)+6}" y="${Y(pts[k].req)+4}" style="fill:var(--red);font-weight:600">${f2(pts[k].req)}</text>`;
   s.innerHTML=o;
   const R=p=>pool?rg(p.lo,p.hi)+'%':f2(p.req)+'%';
-  $('hstat').innerHTML=[['최근 ('+pts[k].m+')',pts[k]],['최고 ('+pts[mx].m+')',pts[mx]],['최저 ('+pts[mn].m+')',pts[mn]]].map(a=>`<div><span>${a[0]}</span><b>${R(a[1])}</b></div>`).join('')+`<div><span>최근 PF 단기물 − 요구금리${pool?' 중앙값':''}</span><b>${pts[k].pf!=null?sg(pts[k].pf-pts[k].req)+'%p':'—'}</b></div>`;
-  $('htab').innerHTML='<thead><tr><th>월</th><th>IRS</th><th>CoF</th><th>EL</th><th>OPEX'+(pool?' 중앙값':'')+'</th>'+(pool?'<th>요구금리 하단</th><th>중앙값</th><th>상단</th>':'<th>요구금리</th>')+'<th>PF 단기물</th><th>CP91</th></tr></thead><tbody>'+[...pts].reverse().map(p=>`<tr><td>${p.m}</td><td>${f2(p.sw)}${p.px?'*':''}</td><td>${f2(p.cof)}</td><td>${f2(p.el)}</td><td>${f2(p.opex)}</td>${pool?`<td>${f2(p.lo)}</td><td>${f2(p.req)}</td><td>${f2(p.hi)}</td>`:`<td>${f2(p.req)}</td>`}<td>${p.pf!=null?f2(p.pf):'—'}</td><td>${p.cp!=null?f2(p.cp):'—'}</td></tr>`).join('')+'</tbody>';
+  $('hstat').innerHTML=[['최근 ('+pts[k].m+')',pts[k]],['최고 ('+pts[mx].m+')',pts[mx]],['최저 ('+pts[mn].m+')',pts[mn]]].map(a=>`<div><span>${a[0]}</span><b>${R(a[1])}</b></div>`).join('')+`<div><span>PF 단기물 − 요구금리</span><b>${pts[k].pf!=null?sg(pts[k].pf-pts[k].req)+'%p':'—'}</b></div>`;
+  $('htab').innerHTML='<thead><tr><th>월</th><th>IRS</th><th>CoF</th><th>EL</th><th>OPEX</th>'+(pool?'<th>하단</th><th>중앙값</th><th>상단</th>':'<th>요구금리</th>')+'<th>PF 단기물</th><th>CP91</th></tr></thead><tbody>'+[...pts].reverse().map(p=>`<tr><td>${p.m}</td><td>${f2(p.sw)}${p.px?'*':''}</td><td>${f2(p.cof)}</td><td>${f2(p.el)}</td><td>${f2(p.opex)}</td>${pool?`<td>${f2(p.lo)}</td><td>${f2(p.req)}</td><td>${f2(p.hi)}</td>`:`<td>${f2(p.req)}</td>`}<td>${p.pf!=null?f2(p.pf):'—'}</td><td>${p.cp!=null?f2(p.cp):'—'}</td></tr>`).join('')+'</tbody>';
 }
 const hro=new ResizeObserver(()=>hist());hro.observe($('hsvg'));
 function load(p){for(const k of IDS)$(k).value=p[k];calc();}
@@ -344,27 +322,27 @@ function ptab(){
     const P=gpool(g);if(!P.length||!LAST.y[g])continue;
     $('grade').value=g;const C=costp(LAST);
     const Q=a=>rg(qt(a,.25),qt(a,.75));
-    rows.push(`<tr><td>${PGN[g]}</td><td>${P.length}</td><td>${Q(P.map(c=>c.o[NY]))}</td><td>${Q(C.cs.map(x=>x.opex))}</td><td>${Q(P.map(c=>c.c[NY]))}</td><td>${f2(C.el)}</td><td>${Q(P.map(c=>Math.min(c.e[NY],ECAP)))}</td><td>${f2(C.roe)}</td><td>${f2(C.cof)}</td><td><b>${rg(C.lo,C.hi)}</b></td></tr>`);
+    rows.push(`<tr><td>${PGN[g]}</td><td>${P.length}</td><td>${f2(C.cof)}</td><td>${f2(C.el)}</td><td>${Q(C.cos.map(x=>x.opex))}</td><td>${Q(P.map(c=>Math.min(c.e[NY],ECAP)))}</td><td>${f2(C.roe)}</td><td><b>${rg(C.lo,C.hi)}</b></td></tr>`);
   }
   $('grade').value=keep;
-  $('ptab').innerHTML='<thead><tr><th>등급</th><th>회사 수</th><th>판관비율 (회사 전체)</th><th>PF OPEX</th><th>대손비용률 (회사 전체)</th><th>EL (PF)</th><th>자기자본 비중</th><th>목표 ROE</th><th>조달금리</th><th>요구금리</th></tr></thead><tbody>'+rows.join('')+'</tbody>';
+  $('ptab').innerHTML='<thead><tr><th>등급</th><th>회사</th><th>조달금리</th><th>EL</th><th>OPEX</th><th>자기자본</th><th>ROE</th><th>요구금리</th></tr></thead><tbody>'+rows.join('')+'</tbody>';
 }
 let last={};
 function calc(){
   const g=$('grade').value,ti=+$('tenor').value,pm=$('mode').value==='pool',pool=isPool();
   for(const [id,show] of [['l_opex',!pm],['l_eq',!pm],['l_opr',pm]])$(id).style.display=show?'':'none';
-  $('l_el_t').textContent=pm?'EL 기준 (AA-)':'예상손실 EL (대손비용률)';$('l_roe_t').textContent=pm?'목표 ROE (AA- 기준)':'목표 ROE (Hurdle rate)';
-  $('pnote').textContent=pm&&!pool?`${g} 등급에는 PF를 하는 캐피탈이 없어 직접 입력 값으로 계산했습니다.`:'';
+  $('l_el_t').textContent=pm?'EL (AA- 기준)':'EL';$('l_roe_t').textContent=pm?'목표 ROE (AA- 기준)':'목표 ROE';
+  $('pnote').textContent=pm&&!pool?`${g}: PF 취급 캐피탈 없음 → 직접 입력 값으로 계산`:'';
   const C=cost(LAST),{cof,E,t,el,fund,cap,req,opex,roe}=C,w=val('w');
   const yrs=Math.max(val('yrs'),0.25),feeY=val('fee')/yrs,mkt=val('mkt');
   $('cfix').textContent=f2(C.fix)+'%';$('cadd').textContent=Math.round(C.add*100)+'bp';$('cflt').textContent=f2(C.flt)+'%';$('ccd').textContent=f2(LAST.cd)+'%';$('ccs').textContent=f2(C.cs)+'%p';$('csw').textContent=f2(C.sw)+'%'+(C.est?' (추정)':C.px?' (국고채 대용)':'');
   $('elk').disabled=!pm&&$('elm').value!=='mkt';$('elp').disabled=$('elm').value!=='pf';
-  const Q=k=>pool?` <span style="color:var(--mute);font-size:13px">(${rg(qt(C.cs.map(x=>x[k]),.25),qt(C.cs.map(x=>x[k]),.75))})</span>`:'';
-  const parts=[['조달비용 CoF',fund,'--c1',(w>=100?`여전채 ${g} ${TEN[ti]}`:w<=0?`CD91 + 스프레드`:`고정 ${w}% · 변동 ${100-w}%`)+` ${f2(cof)}% × ${f2(1-E)}`],['예상손실 EL',el,'--c2',pool&&g!=='AA-'?`AA- ${f2(val('el'))} + 등급 가산`:'PD × LGD'],['운영비 OPEX',opex,'--c3',(pool?'회사 판관비율 × '+val('opr')+'%':'판관비 ÷ 자산')+Q('opex')],['자본비용 CoE',cap,'--c4',`ROE ${f2(roe)}% × E ${f2(E*100)}% ÷ (1−세율)`+Q('cap')]];
+  const Q=k=>pool?` ${rg(qt(C.cos.map(x=>x[k]),.25),qt(C.cos.map(x=>x[k]),.75))}`:'';
+  const parts=[['조달비용',fund,'--c1',(w>=100?`여전채 ${g} ${TEN[ti]}`:w<=0?`변동`:`고정 ${w}%`)+` ${f2(cof)}%`],['예상손실',el,'--c2',''],['운영비',opex,'--c3',pool?'범위'+Q('opex'):''],['자본비용',cap,'--c4',`ROE ${f2(roe)}%`+(pool?' · 범위'+Q('cap'):'')]];
   $('req').innerHTML=(pool?rg(C.lo,C.hi):f2(req))+'<small>%</small>';
-  $('reqsub').textContent=pool?`${PGN[g]} PF 캐피탈 ${C.n}개사의 25~75% 구간 · 중앙값 ${f2(req)}% · 아래 구성은 회사별 값의 중앙값`:'';
+  $('reqsub').textContent=pool?`${PGN[g]} ${C.n}개사 · 25~75% 구간 · 중앙값 ${f2(req)}% (아래 구성도 중앙값)`:'';
   $('bar').innerHTML=parts.map(p=>`<div title="${p[0]} ${f2(p[1])}%p" style="width:${Math.max(0,p[1])/req*100}%;background:var(${p[2]})"></div>`).join('');
-  $('leg').innerHTML=parts.map(p=>`<span class="sw" style="background:var(${p[2]})"></span><span>${p[0]} <span style="color:var(--mute);font-size:13px">${p[3]}</span></span><span class="num">${f2(p[1])}%p</span>`).join('')+`<span></span><span class="tot">${pool?'요구금리 중앙값':'합계'}</span><span class="num tot">${f2(req)}%</span>`;
+  $('leg').innerHTML=parts.map(p=>`<span class="sw" style="background:var(${p[2]})"></span><span>${p[0]} <span style="color:var(--mute);font-size:13px">${p[3]}</span></span><span class="num">${f2(p[1])}%p</span>`).join('')+`<span></span><span class="tot">${pool?'중앙값':'합계'}</span><span class="num tot">${f2(req)}%</span>`;
   $('coupon').textContent=(pool?rg(C.lo-feeY,C.hi-feeY):f2(req-feeY))+'%';
   $('gap').textContent=mkt?(pool?sg(mkt-C.hi)+' ~ '+sg(mkt-C.lo):sg(mkt-req))+'%p':'—';
   $('impl').textContent=mkt?f2(mkt+feeY-fund-opex-cap)+'%':'—';
@@ -373,13 +351,13 @@ function calc(){
   for(const c of document.querySelectorAll('#curve td[data-g]'))c.classList.toggle('sel',c.dataset.g===g&&+c.dataset.i===ti);
   const cur={};for(const k of IDS)cur[k]=$(k).value;
   for(const b of document.querySelectorAll('#presets button')){const p=PRESETS[b.dataset.p];b.classList.toggle('on',IDS.every(k=>String(p[k])===String(cur[k])));}
-  last=cur;try{localStorage.setItem('pfcalc_pub8',JSON.stringify(cur));}catch(e){}
+  last=cur;try{localStorage.setItem('pfcalc_pub9',JSON.stringify(cur));}catch(e){}
 }
 for(const k of IDS)$(k).addEventListener('input',calc);
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)load(PRESETS[b.dataset.p]);});
 $('reset').addEventListener('click',()=>load(PRESETS[DEF]));
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('formula').textContent);$('copy').textContent='복사했습니다';}catch(e){$('copy').textContent='복사할 수 없습니다';}setTimeout(()=>$('copy').textContent='계산식 복사',1500);});
-let saved=null;try{saved=JSON.parse(localStorage.getItem('pfcalc_pub8')||'null');}catch(e){}
+let saved=null;try{saved=JSON.parse(localStorage.getItem('pfcalc_pub9')||'null');}catch(e){}
 load(saved&&IDS.every(k=>k in saved)?saved:PRESETS[DEF]);
 })();
 </script>
