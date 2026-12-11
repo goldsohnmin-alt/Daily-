@@ -105,7 +105,7 @@ summary{cursor:pointer;min-height:32px}
 <label class="u">시장 연동 민감도<input id="elk" type="number" step="0.1" min="0" inputmode="decimal"><span>배</span></label>
 <label class="u">PF 연동 민감도<input id="elp" type="number" step="0.05" min="0" inputmode="decimal"><span>배</span></label>
 </div>
-<p class="hint">회사 전체로는 현대커머셜 대손부담률(대손비용 ÷ 총자산 평잔) 0.1~0.5%, 판관비 ÷ 총자산 평잔 약 1.3%(한신평)입니다. PF만으로는 EL 0.2%, OPEX 0.9% 정도로 본다는 업계 의견을 기본값으로 넣었습니다.<br>EL 시기별 조정은 과거 그래프에만 영향을 줍니다(이번 달 EL은 입력값 그대로). 시장 연동: 그 달 EL = 입력 EL + 민감도 × (그 달 − 이번 달 여전채 A+ − AA- 2년 스프레드). 실적 연동: 입력 EL × 그해 대손부담률 ÷ 최근 대손부담률(2023 0.4, 2024 0.2, 2025~ 0.5%). PF 연동: 그 달 EL = 입력 EL + 민감도 × (그 달 − 이번 달 PF 단기물 매출금리 중앙값 − CP91). 이 스프레드는 2023년 2.5~3.4%p(2023-01은 6.7%p), 지금 0.5~0.6%p라 민감도는 0.2 안팎이 알맞습니다.<br>OPEX 회사 판관비율 연동: 그 달 OPEX = 입력 OPEX × 그해 회사 판관비율 ÷ 최근 판관비율. 현대커머셜 판관비 ÷ 총자산 평잔은 2023 1.28%, 2024 1.31%, 2025 1.33%(3Q 누적 연환산)이고 2026은 2025와 같다고 봅니다. 2026 사업부문별 OPEX(PF 0.9, NPL 0.9, 기금 1.4, 업계 의견)가 회사 평균과 같은 비율로 움직였다고 가정한 것입니다.</p>
+<p class="hint">회사 전체로는 현대커머셜 대손부담률(대손비용 ÷ 총자산 평잔) 0.1~0.5%, 판관비 ÷ 총자산 평잔 약 1.3%(한신평)입니다. PF만으로는 EL 0.2%, OPEX 0.9% 정도로 본다는 업계 의견을 기본값으로 넣었습니다.<br>EL 시기별 조정은 과거 그래프에만 영향을 줍니다(이번 달 EL은 입력값 그대로). 시장 연동: 그 달 EL = 입력 EL + 민감도 × (그 달 − 이번 달 여전채 A+ − AA- 2년 스프레드). 실적 연동: 입력 EL × 그해 대손부담률 ÷ 최근 대손부담률(2023 0.4, 2024 0.2, 2025~ 0.5%). PF 연동: 그 달 EL = 입력 EL + 민감도 × (그 달 − 이번 달 PF 단기물 매출금리 중앙값 − CP91, 각각 그 달까지 3개월 평균). 이 스프레드는 2023년 2.5~3.4%p(2023-01은 6.7%p로 레고랜드 뒤 단기자금시장 경색 영향), 지금 0.5~0.6%p입니다. 유동성 프리미엄이 크게 섞여 있어 민감도는 0.1을 기본으로 둡니다.<br>OPEX 회사 판관비율 연동: 그 달 OPEX = 입력 OPEX × 그해 회사 판관비율 ÷ 최근 판관비율. 현대커머셜 판관비 ÷ 총자산 평잔은 2023 1.28%, 2024 1.31%, 2025 1.33%(3Q 누적 연환산)이고 2026은 2025와 같다고 봅니다. 2026 사업부문별 OPEX(PF 0.9, NPL 0.9, 기금 1.4, 업계 의견)가 회사 평균과 같은 비율로 움직였다고 가정한 것입니다.</p>
 </fieldset>
 
 <fieldset><legend>자본비용 (CoE, Capital charge)</legend>
@@ -237,15 +237,17 @@ const TEN=['3월','6월','9월','1년','1년6월','2년','2년6월','3년'];
 const TY=[0.25,0.5,0.75,1,1.5,2,2.5,3];
 const CURVE=LAST.y;
 const PRESETS={
-'AA- 캐피탈 PF':{grade:'AA-',tenor:5,add:25,w:100,el:0.2,opex:0.9,elm:'mkt',elk:0.5,elp:0.2,opm:'co',eq:13,roe:10,tax:27.5,fee:0,yrs:2,mkt:''},
-'AA- 캐피탈 PF 가산 없음':{grade:'AA-',tenor:5,add:0,w:100,el:0.2,opex:0.9,elm:'mkt',elk:0.5,elp:0.2,opm:'co',eq:13,roe:10,tax:27.5,fee:0,yrs:2,mkt:''},
-'AA- 캐피탈 PF 변동금리':{grade:'AA-',tenor:5,add:25,w:0,el:0.2,opex:0.9,elm:'mkt',elk:0.5,elp:0.2,opm:'co',eq:13,roe:10,tax:27.5,fee:0,yrs:2,mkt:''},
-'회사 전체 평균 (OPEX 1.3%)':{grade:'AA-',tenor:5,add:25,w:100,el:0.4,opex:1.3,elm:'mkt',elk:0.5,elp:0.2,opm:'co',eq:13,roe:10,tax:27.5,fee:0,yrs:2,mkt:''},
-'A+ 캐피탈 브릿지(예시)':{grade:'A+',tenor:3,add:15,w:100,el:2,opex:1.3,elm:'mkt',elk:1,elp:0.3,opm:'co',eq:14,roe:12,tax:27.5,fee:1.5,yrs:1,mkt:9}};
+'AA- 캐피탈 PF':{grade:'AA-',tenor:5,add:25,w:100,el:0.2,opex:0.9,elm:'mkt',elk:0.5,elp:0.1,opm:'co',eq:13,roe:10,tax:27.5,fee:0,yrs:2,mkt:''},
+'AA- 캐피탈 PF 가산 없음':{grade:'AA-',tenor:5,add:0,w:100,el:0.2,opex:0.9,elm:'mkt',elk:0.5,elp:0.1,opm:'co',eq:13,roe:10,tax:27.5,fee:0,yrs:2,mkt:''},
+'AA- 캐피탈 PF 변동금리':{grade:'AA-',tenor:5,add:25,w:0,el:0.2,opex:0.9,elm:'mkt',elk:0.5,elp:0.1,opm:'co',eq:13,roe:10,tax:27.5,fee:0,yrs:2,mkt:''},
+'회사 전체 평균 (OPEX 1.3%)':{grade:'AA-',tenor:5,add:25,w:100,el:0.4,opex:1.3,elm:'mkt',elk:0.5,elp:0.1,opm:'co',eq:13,roe:10,tax:27.5,fee:0,yrs:2,mkt:''},
+'A+ 캐피탈 브릿지(예시)':{grade:'A+',tenor:3,add:15,w:100,el:2,opex:1.3,elm:'mkt',elk:1,elp:0.15,opm:'co',eq:14,roe:12,tax:27.5,fee:1.5,yrs:1,mkt:9}};
 const DEF='AA- 캐피탈 PF';
 const $=id=>document.getElementById(id);
 const IDS=['grade','tenor','add','w','el','opex','elm','elk','elp','opm','eq','roe','tax','fee','yrs','mkt'];
 const ACT={2023:0.4,2024:0.2,2025:0.5,2026:0.5};
+// PF 단기물 − CP91, 그 달까지 3개월 평균(자료 있는 달만)
+function pfa(r){const i=SERIES.indexOf(r),v=SERIES.slice(Math.max(0,i-2),i+1).filter(x=>x.pf!=null&&x.cp!=null).map(x=>x.pf-x.cp);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;}
 const OPR={2023:1.283,2024:1.312,2025:1.334,2026:1.334};
 function swp(r){if(!r.s)return null;const c=r.cd??r.k[0],[a,b,c3]=r.s;return [c,c+(a-c)/3,c+(a-c)*2/3,a,(a+b)/2,b,(b+c3)/2,c3];}
 // 한 달(r)의 요구금리 구성. 이번 달(LAST)의 EL은 입력값 그대로.
@@ -256,7 +258,7 @@ function cost(r){
   const sp=x=>x.y['A+'][5]-x.y['AA-'][5];
   let el=val('el');const m=$('elm').value;
   if(m==='mkt')el=Math.max(0,el+val('elk')*(sp(r)-sp(LAST)));
-  if(m==='pf'&&r.pf!=null&&r.cp!=null&&LAST.pf!=null&&LAST.cp!=null)el=Math.max(0,el+val('elp')*((r.pf-r.cp)-(LAST.pf-LAST.cp)));
+  if(m==='pf'){const a=pfa(r),b=pfa(LAST);if(a!=null&&b!=null)el=Math.max(0,el+val('elp')*(a-b));}
   if(m==='act')el=el*ACT[+r.m.slice(0,4)]/ACT[+LAST.m.slice(0,4)];
   const opex=val('opex')*($('opm').value==='co'?OPR[+r.m.slice(0,4)]/OPR[+LAST.m.slice(0,4)]:1);
   const fund=cof*(1-E),cap=val('roe')*E/(1-t),req=fund+el+opex+cap;
@@ -311,13 +313,13 @@ function calc(){
   for(const c of document.querySelectorAll('#curve td[data-g]'))c.classList.toggle('sel',c.dataset.g===g&&+c.dataset.i===ti);
   const cur={};for(const k of IDS)cur[k]=$(k).value;
   for(const b of document.querySelectorAll('#presets button')){const p=PRESETS[b.dataset.p];b.classList.toggle('on',IDS.every(k=>String(p[k])===String(cur[k])));}
-  last=cur;try{localStorage.setItem('pfcalc_pub5',JSON.stringify(cur));}catch(e){}
+  last=cur;try{localStorage.setItem('pfcalc_pub6',JSON.stringify(cur));}catch(e){}
 }
 for(const k of IDS)$(k).addEventListener('input',calc);
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)load(PRESETS[b.dataset.p]);});
 $('reset').addEventListener('click',()=>load(PRESETS[DEF]));
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('formula').textContent);$('copy').textContent='복사했습니다';}catch(e){$('copy').textContent='복사할 수 없습니다';}setTimeout(()=>$('copy').textContent='계산식 복사',1500);});
-let saved=null;try{saved=JSON.parse(localStorage.getItem('pfcalc_pub5')||'null');}catch(e){}
+let saved=null;try{saved=JSON.parse(localStorage.getItem('pfcalc_pub6')||'null');}catch(e){}
 load(saved&&IDS.every(k=>k in saved)?saved:PRESETS[DEF]);
 })();
 </script>
