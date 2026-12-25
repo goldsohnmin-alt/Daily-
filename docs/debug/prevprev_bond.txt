@@ -1,91 +1,86 @@
-url: https://www.kofiabond.or.kr/
-title: www.kofiabond.or.kr
-page_source_length: 188293
+url: https://www.kofiabond.or.kr/botmanager/deny/1/index.html
+title: Access Denied
+page_source_length: 10341
 
-<html dir="ltr" lang="en"><head>
-  <meta charset="utf-8">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#fff">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0,
-                                 maximum-scale=1.0, user-scalable=no">
-  <title>www.kofiabond.or.kr</title>
-  <style>/* Copyright 2017 The Chromium Authors
- * Use of this source code is governed by a BSD-style license that can be
- * found in the LICENSE file. */
+<html lang="en"><head>
+    <meta name="bm-screen-build" content="7b87cd060455">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="./assets/favicon.ico">
+    <!-- ⚠️ Notice: To update the actual page title, please modify it in the LOCALE_CONFIG section below. -->
+    <title>Access Denied</title>
+    <style id="__BOT_MANAGER_SECURITY_VIEW_STYLE__">
+      /* ============================================
+         1. Foundation Tokens
+         ============================================ */
 
-a {
-  color: var(--link-color);
-}
+      :root {
+        /* 1.1 Color Palette */
+        --bm-color-gray-75: rgba(245, 245, 247, 1);
+        --bm-color-gray-700: rgba(101, 102, 105, 1);
+        --bm-color-gray-900: rgba(47, 48, 51, 1);
+        --bm-color-primary: #3354ff;
+        --bm-color-error: #e8636b;
+        --bm-color-info: #8497fe;
 
-body {
-  --background-color: #fff;
-  --error-code-color: var(--google-gray-700);
-  --google-blue-50: rgb(232, 240, 254);
-  --google-blue-100: rgb(210, 227, 252);
-  --google-blue-300: rgb(138, 180, 248);
-  --google-blue-600: rgb(26, 115, 232);
-  --google-blue-700: rgb(25, 103, 210);
-  --google-gray-100: rgb(241, 243, 244);
-  --google-gray-300: rgb(218, 220, 224);
-  --google-gray-500: rgb(154, 160, 166);
-  --google-gray-50: rgb(248, 249, 250);
-  --google-gray-600: rgb(128, 134, 139);
-  --google-gray-700: rgb(95, 99, 104);
-  --google-gray-800: rgb(60, 64, 67);
-  --google-gray-900: rgb(32, 33, 36);
-  --heading-color: var(--google-gray-900);
-  --link-color: rgb(88, 88, 88);
-  --primary-button-fill-color-active: var(--google-blue-700);
-  --primary-button-fill-color: var(--google-blue-600);
-  --primary-button-text-color: #fff;
-  --quiet-background-color: rgb(247, 247, 247);
-  --secondary-button-border-color: var(--google-gray-500);
-  --secondary-button-fill-color: #fff;
-  --secondary-button-hover-border-color: var(--google-gray-600);
-  --secondary-button-hover-fill-color: var(--google-gray-50);
-  --secondary-button-text-color: var(--google-gray-700);
-  --small-link-color: var(--google-gray-700);
-  --text-color: var(--google-gray-700);
-  background: var(--background-color);
-  color: var(--text-color);
-  word-wrap: break-word;
-}
+        /* 1.2 Semantic Colors */
+        --bm-color-text: rgba(0, 0, 0, 0.88);
+        --bm-color-text-tertiary: rgba(0, 0, 0, 0.45);
+        --bm-color-bg-base: rgba(255, 255, 255, 1);
+        --bm-color-bg-mask: rgba(0, 0, 0, 0.45);
+        --bm-color-border: rgba(217, 217, 217, 1);
 
-.nav-wrapper .secondary-button {
-  background: var(--secondary-button-fill-color);
-  border: 1px solid var(--secondary-button-border-color);
-  color: var(--secondary-button-text-color);
-  float: none;
-  margin: 0;
-  padding: 8px 16px;
-}
+        /* 1.3 Typography */
+        --bm-font-family-base: 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans', sans-serif;
+        --bm-font-size-base: 16px;
 
-.hidden {
-  display: none;
-}
+        /* 1.4 Spacing System */
+        --bm-size-xxs: 4px;
+        --bm-size-xs: 8px;
+        --bm-size-sm: 12px;
+        --bm-size-md: 20px;
+        --bm-size-lg: 24px;
 
-html {
-  -webkit-text-size-adjust: 100%;
-  font-size: 125%;
-}
+        --bm-layout-spacing-100: 8px;
+        --bm-layout-spacing-250: 20px;
+        --bm-layout-spacing-300: 24px;
+        --bm-layout-spacing-400: 32px;
+        --bm-layout-spacing-500: 40px;
+        --bm-layout-spacing-600: 48px;
 
-.icon {
-  background-repeat: no-repeat;
-  background-size: 100%;
-}
+        /* 1.5 Border & Radius */
+        --bm-border-radius: 6px;
+        --bm-border-radius-lg: 8px;
 
-@media (prefers-color-scheme: dark) {
-  body {
-    --background-color: var(--google-gray-900);
-    --error-code-color: var(--google-gray-500);
-    --heading-color: var(--google-gray-500);
-    --link-color: var(--google-blue-300);
-    --primary-button-fill-color-active: rgb(129, 162, 208);
-    --primary-button-fill-color: var(--google-blue-300);
-    --primary-button-text-color: var(--google-gray-900);
-    --quiet-background-color: var(--background-color);
-    --secondary-button-border-color: var(--google-gray-700);
-    --secondary-button-fill-color: var(--google-gray-900);
-    --secondary-button-hover-fill-color: rgb(48, 51, 57);
-    --secondary-button-text-color: var(--google-blue-300);
-    --small-link-color: var(--google-blu
+        /* 1.6 Control Sizes */
+        --bm-control-height: 32px;
+        --bm-control-height-lg: 40px;
+
+        /* ============================================
+           2. Component Tokens
+           ============================================ */
+
+        /* 2.1 Button */
+        /* Button Typography - Large */
+        --bm-button-lg-font-weight: 400;
+        --bm-button-lg-font-size: 16px;
+        --bm-button-lg-letter-spacing: 0px;
+        --bm-button-lg-line-height: 24px;
+        --bm-button-lg-font-style: normal;
+
+        /* Button Typography - Base */
+        --bm-button-base-font-weight: 400;
+        --bm-button-base-font-size: 14px;
+        --bm-button-base-letter-spacing: 0px;
+        --bm-button-base-line-height: 22px;
+        --bm-button-base-font-style: normal;
+
+        /* Button Layout */
+        --bm-button-padding-inline: 15px;
+        --bm-button-shadow-default: 0px 2px 0px 0px rgba(0, 0, 0, 0.02);
+        --bm-button-shadow-primary: 0px 2px 0px 0px rgba(5, 145, 255, 0.1);
+
+        /* 2.2 Input */
+        --bm-input-padding-inline-lg
