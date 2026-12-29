@@ -1,6 +1,6 @@
 url: https://www.kofiabond.or.kr/botmanager/deny/1/index.html
 title: Access Denied
-page_source_length: 10341
+page_source_length: 10346
 
 <html lang="en"><head>
     <meta name="bm-screen-build" content="7b87cd060455">
